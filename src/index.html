@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГОСТ Генератор Документов</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#ffffff; border-bottom:1px solid #cbd5e1; align-items:center; }
+    .workspace { display:grid; grid-template-columns: 440px 1fr; height: calc(100vh - 58px); }
+    .sidebar { padding:14px; background:#ffffff; border-right:1px solid #cbd5e1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .preview-pane { padding:24px; overflow-y:auto; background:#e2e8f0; }
+    textarea, input, select { width:100%; padding:8px; border:1px solid #94a3b8; border-radius:6px; font-size:13px; background:#fff; color:#0f172a; }
+    button { padding:8px 12px; border:1px solid #334155; border-radius:6px; background:#1e293b; color:#fff; cursor:pointer; font-size:13px; }
+    button.secondary { background:#ffffff; color:#0f172a; }
+    .hidden { display:none !important; }
+    .card { border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; }
+    details summary { cursor:pointer; font-weight:600; }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <strong>ГОСТ Doc Studio</strong>
+    <button id="btnExportDocx">⬇ Скачать .DOCX</button>
+    <button id="btnNormControl" class="secondary">👁 Vision-нормоконтроль</button>
+    <button id="btnDownloadPrompt" class="secondary">📄 Промпт .txt</button>
+    <div id="undoBar" class="hidden" style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <span style="font-size:12px;">Текст обновлён</span>
+      <button id="btnUndo" class="secondary">↩ Отменить</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <details class="card" open>
+        <summary>Настройки API (Anthropic / Gemini / OpenAI)</summary>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <select id="apiProvider">
+            <option value="anthropic">Anthropic Claude API (claude-opus-5-5)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI-совместимый API</option>
+          </select>
+          <input id="apiModel" placeholder="Имя модели (например, claude-opus-5-5)" />
+          <input id="apiKey" type="password" placeholder="API-ключ (хранится только локально)" />
+          <input id="apiEndpoint" placeholder="URL эндпоинта (необязательно для Anthropic/Gemini)" />
+          <div style="display:flex;gap:6px;">
+            <button id="btnSaveApi">Сохранить</button>
+            <button id="btnPingApi" class="secondary">Проверить</button>
+          </div>
+          <div id="apiStatus" style="font-size:12px;color:#334155;"></div>
+        </div>
+      </details>
+
+      <div class="card">
+        <label style="font-weight:600;font-size:13px;">Генерация раздела / работы через ИИ</label>
+        <input id="aiTopic" style="margin-top:6px;" placeholder="Тема работы или следующей главы..." />
+        <label style="display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12px;">
+          <input id="appendMode" type="checkbox" style="width:auto;" />
+          Дописать в конец текущего документа
+        </label>
+        <button id="btnGenerate" style="width:100%;">Сгенерировать через ИИ</button>
+      </div>
+
+      <details class="card">
+        <summary>Системный промпт тегирования ГОСТ</summary>
+        <textarea id="systemPromptBox" rows="6" readonly style="margin-top:6px;font-size:11px;"></textarea>
+      </details>
+
+      <div id="normResult" class="card" style="font-size:12px;white-space:pre-wrap;">Отчёт нормоконтроля появится здесь.</div>
+
+      <label style="font-weight:600;font-size:13px;">Исходный текст с разметкой ГОСТ:</label>
+      <textarea id="docSource" rows="16"># ВВЕДЕНИЕ
+
+Актуальность темы обусловлена необходимостью автоматизации оформления технической документации по ГОСТ 7.32-2017.
+
+## 1.1 Основные расчётные соотношения
+
+Базовая зависимость описывается выражением:
+
+[FORMULA:E = m \cdot c^2|(1.1)]
+
+Таблица 1 — Контрольные параметры
+| Параметр | Значение |
+| --- | --- |
+| Поля страницы | Левое 30 мм, правое 15 мм |
+| Шрифт | Times New Roman, 14 пт |
+
+# ЗАКЛЮЧЕНИЕ
+
+В ходе работы реализована модульная архитектура генератора документов.</textarea>
+    </aside>
+
+    <section id="previewContainer" class="preview-pane"></section>
+  </main>
+
+  <script type="module">
+    import { initApp } from './js/ui.js';
+    initApp();
+  </script>
+</body>
+</html>

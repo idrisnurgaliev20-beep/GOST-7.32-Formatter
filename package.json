@@ -1,0 +1,14 @@
+{
+  "name": "gost-doc-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GOST Document Generator & AST-to-DOCX Studio",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}
