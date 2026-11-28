@@ -23,6 +23,27 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+        - name: Generate placeholder icon.ico
+    shell: pwsh
+    run: |
+      New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
+      python -c '
+      import struct
+      w, h = 16, 16
+      and_mask = b"\x00" * ((w * h + 31) // 32 * 4 * h)
+      xor_mask = bytearray()
+      for y in range(h):
+          for x in range(w):
+              if x in (0, w-1) or y in (0, h-1):
+                  xor_mask += bytes([200, 100, 30, 255])
+              else:
+                  xor_mask += bytes([255, 255, 255, 255])
+      bmp_header = struct.pack("<IIIHHIIIIII", 40, w, h*2, 1, 32, 0, len(xor_mask)+len(and_mask), 0, 0, 0, 0)
+      img_data = bmp_header + bytes(xor_mask) + and_mask
+      ico_header = struct.pack("<HHH", 0, 1, 1)
+      dir_entry = struct.pack("<BBBBHHII", w, h, 0, 0, 1, 32, len(img_data), 22)
+      open("src-tauri/icons/icon.ico", "wb").write(ico_header + dir_entry + img_data)'
+
       - name: Build Tauri Windows executable
         run: npm run build
 
